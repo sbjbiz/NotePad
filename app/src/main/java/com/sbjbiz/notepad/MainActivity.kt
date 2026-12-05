@@ -14,7 +14,6 @@ import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.SearchView
 import android.widget.TextView
-import android.widget.Toast
 import android.widget.Toolbar
 import java.text.DateFormat
 import java.util.Date
@@ -53,15 +52,6 @@ class MainActivity : LockedActivity() {
         list.setOnItemClickListener { _, _, pos, _ ->
             val n = adapter.getItem(pos)!!
             if (bin) binDialog(n) else open(n.id)
-        }
-        list.setOnItemLongClickListener { _, _, pos, _ ->
-            val n = adapter.getItem(pos)!!
-            if (bin) binDialog(n) else {
-                db.setDeleted(n.id, true)
-                Toast.makeText(this, "Moved to recycle bin", Toast.LENGTH_SHORT).show()
-                refresh()
-            }
-            true
         }
         fab.setOnClickListener { open(0) }
         findViewById<View>(R.id.empty_bin).setOnClickListener {
@@ -108,7 +98,7 @@ class MainActivity : LockedActivity() {
     }
 
     private fun refresh() {
-        adapter.textSize = app.textSize
+        adapter.sizeSp = app.textSize
         adapter.clear()
         adapter.addAll(db.notes(bin, query))
         val inBin = db.count(true)
@@ -180,7 +170,8 @@ class MainActivity : LockedActivity() {
 
 class NoteAdapter(ctx: Context) : ArrayAdapter<Note>(ctx, 0) {
     private val fmt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-    var textSize = 17
+    /** Named so it can't be confused with TextView.textSize (pixels) inside apply {}: that mix-up made rows grow. */
+    var sizeSp = 15
 
     override fun getView(pos: Int, convertView: View?, parent: ViewGroup): View {
         val v = convertView ?: LayoutInflater.from(context).inflate(R.layout.item_note, parent, false)
@@ -188,13 +179,13 @@ class NoteAdapter(ctx: Context) : ArrayAdapter<Note>(ctx, 0) {
         val lines = n.text.trim().lines()
         v.findViewById<TextView>(R.id.title).apply {
             text = lines.first()
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat())
         }
         val preview = lines.drop(1).firstOrNull { it.isNotBlank() }?.trim()
         v.findViewById<TextView>(R.id.preview).apply {
             text = preview
             visibility = if (preview == null) View.GONE else View.VISIBLE
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize - 3f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp - 2f)
         }
         v.findViewById<TextView>(R.id.date).text = fmt.format(Date(n.updated))
         return v

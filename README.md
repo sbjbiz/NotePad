@@ -17,7 +17,7 @@
 
 ## Download
 
-Get the latest version from **[Releases](https://github.com/sbjbiz/NotePad/releases/latest)**: download `NotePad-v1.0.apk` and open it on your phone.
+Get the latest version from **[Releases](https://github.com/sbjbiz/NotePad/releases/latest)**: download the `.apk` file and open it on your phone.
 
 If Android asks, allow your browser or file manager to install unknown apps. On Samsung phones, Auto Blocker (Settings → Security and privacy) can block the install; turn it off while you install, then turn it back on.
 
@@ -26,7 +26,7 @@ If Android asks, allow your browser or file manager to install unknown apps. On 
 - Notes save themselves when you leave the editor.
 - Search finds text in any note.
 - Deleted notes go to a recycle bin, where you can restore them or delete them for good.
-- A fingerprint, face or PIN lock asks every time NotePad opens, and the Recents screen shows a blank preview instead of your notes.
+- An optional fingerprint, face or PIN lock (Settings → Fingerprint / face lock). Once on, it asks every time NotePad opens, and the Recents screen shows a blank preview instead of your notes.
 - Tap a web address or email in a note to open it. You can turn this off.
 - Four text sizes, from Small to Extra large.
 - Export every note to one encrypted backup file and import it on any phone.

@@ -36,12 +36,12 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
     private val prefs by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
 
     var lockEnabled: Boolean
-        get() = prefs.getBoolean("lock", true)
+        get() = prefs.getBoolean("lock", false)
         set(v) = prefs.edit().putBoolean("lock", v).apply()
 
     /** Note text size in sp. */
     var textSize: Int
-        get() = prefs.getInt("textSize", 17)
+        get() = prefs.getInt("textSize", 15)
         set(v) = prefs.edit().putInt("textSize", v).apply()
 
     var links: Boolean

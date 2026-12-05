@@ -27,7 +27,7 @@ class SettingsActivity : LockedActivity() {
     private lateinit var db: Db
     private var exportPassword: CharArray? = null
 
-    private val sizes = arrayOf("Small" to 15, "Default" to 17, "Large" to 20, "Extra large" to 24)
+    private val sizes = arrayOf("Small" to 13, "Default" to 15, "Large" to 17, "Extra large" to 20)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
