@@ -8,7 +8,7 @@
 
 [![Download](https://img.shields.io/github/v/release/sbjbiz/NotePad?label=download&style=flat-square&color=111111)](https://github.com/sbjbiz/NotePad/releases/latest)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-111111?style=flat-square)](#requirements)
-[![Size](https://img.shields.io/badge/size-~55%20KB-111111?style=flat-square)](https://github.com/sbjbiz/NotePad/releases/latest)
+[![Size](https://img.shields.io/badge/size-~85%20KB-111111?style=flat-square)](https://github.com/sbjbiz/NotePad/releases/latest)
 [![License](https://img.shields.io/badge/license-GPL--3.0-111111?style=flat-square)](LICENSE)
 
 [Download](#download) · [Features](#features) · [Privacy](#privacy-and-security) · [Requirements](#requirements)
@@ -32,7 +32,7 @@ If Android asks, allow your browser or file manager to install unknown apps. On 
 - Export every note to one encrypted backup file and import it on any phone.
 - A pure black, monochrome design that suits OLED screens.
 
-The whole app is about 55 KB. It uses no third-party libraries, so there is very little code to trust.
+The whole app is about 85 KB. It uses no third-party libraries, so there is very little code to trust.
 
 ## Privacy and security
 

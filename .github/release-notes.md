@@ -1,4 +1,4 @@
-A tiny, private notepad for Android. About 55 KB, no internet, no ads, no tracking.
+A tiny, private notepad for Android. About 85 KB, no internet, no ads, no tracking.
 
 ### What's inside
 - Notes that save themselves, search, and a recycle bin
