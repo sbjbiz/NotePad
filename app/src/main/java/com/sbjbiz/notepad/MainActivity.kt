@@ -1,0 +1,202 @@
+package com.sbjbiz.notepad
+
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.widget.ArrayAdapter
+import android.widget.ListView
+import android.widget.SearchView
+import android.widget.TextView
+import android.widget.Toast
+import android.widget.Toolbar
+import java.text.DateFormat
+import java.util.Date
+
+class MainActivity : LockedActivity() {
+    private lateinit var db: Db
+    private lateinit var adapter: NoteAdapter
+    private lateinit var fab: View
+    private lateinit var empty: TextView
+    private lateinit var binBar: View
+    private lateinit var drawer: View
+    private lateinit var scrim: View
+    private var bin = false
+    private var query = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        db = Db(this)
+        bin = savedInstanceState?.getBoolean("bin") ?: false
+
+        val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        setActionBar(toolbar)
+        toolbar.setNavigationOnClickListener { openDrawer() }
+
+        adapter = NoteAdapter(this)
+        fab = findViewById(R.id.fab)
+        empty = findViewById(R.id.empty)
+        binBar = findViewById(R.id.bin_bar)
+        drawer = findViewById(R.id.drawer)
+        scrim = findViewById(R.id.scrim)
+
+        val list = findViewById<ListView>(R.id.list)
+        list.adapter = adapter
+        list.emptyView = empty
+        list.setOnItemClickListener { _, _, pos, _ ->
+            val n = adapter.getItem(pos)!!
+            if (bin) binDialog(n) else open(n.id)
+        }
+        list.setOnItemLongClickListener { _, _, pos, _ ->
+            val n = adapter.getItem(pos)!!
+            if (bin) binDialog(n) else {
+                db.setDeleted(n.id, true)
+                Toast.makeText(this, "Moved to recycle bin", Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+            true
+        }
+        fab.setOnClickListener { open(0) }
+        findViewById<View>(R.id.empty_bin).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Empty recycle bin?")
+                .setMessage("These notes will be deleted forever.")
+                .setPositiveButton("Empty bin") { _, _ -> db.emptyBin(); refresh() }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
+        scrim.setOnClickListener { closeDrawer() }
+        findViewById<View>(R.id.nav_notes).setOnClickListener { show(false) }
+        findViewById<View>(R.id.nav_bin).setOnClickListener { show(true) }
+        findViewById<View>(R.id.nav_settings).setOnClickListener {
+            closeDrawer()
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBoolean("bin", bin)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        when {
+            drawer.visibility == View.VISIBLE -> closeDrawer()
+            bin -> show(false)
+            else -> @Suppress("DEPRECATION") super.onBackPressed()
+        }
+    }
+
+    private fun show(recycleBin: Boolean) {
+        bin = recycleBin
+        refresh()
+        closeDrawer()
+    }
+
+    private fun refresh() {
+        adapter.textSize = app.textSize
+        adapter.clear()
+        adapter.addAll(db.notes(bin, query))
+        val inBin = db.count(true)
+        title = if (bin) "Recycle bin" else "NotePad"
+        fab.visibility = if (bin) View.GONE else View.VISIBLE
+        binBar.visibility = if (bin && inBin > 0) View.VISIBLE else View.GONE
+        empty.text = when {
+            query.isNotBlank() -> "No matches"
+            bin -> "Recycle bin is empty"
+            else -> "No notes yet"
+        }
+        findViewById<TextView>(R.id.count_notes).text = db.count(false).toString()
+        findViewById<TextView>(R.id.count_bin).text = inBin.toString()
+        findViewById<View>(R.id.nav_notes).isActivated = !bin
+        findViewById<View>(R.id.nav_bin).isActivated = bin
+    }
+
+    private fun open(id: Long) =
+        startActivity(Intent(this, EditorActivity::class.java).putExtra("id", id))
+
+    // --- Drawer ---
+
+    private val hiddenX get() = if (drawer.layoutDirection == View.LAYOUT_DIRECTION_RTL) drawer.width.toFloat() else -drawer.width.toFloat()
+
+    private fun openDrawer() {
+        drawer.translationX = hiddenX
+        drawer.visibility = View.VISIBLE
+        scrim.visibility = View.VISIBLE
+        drawer.animate().translationX(0f).setDuration(240).setInterpolator(DecelerateInterpolator(2f)).start()
+        scrim.animate().alpha(1f).setDuration(240).start()
+    }
+
+    private fun closeDrawer() {
+        if (drawer.visibility != View.VISIBLE) return
+        drawer.animate().translationX(hiddenX).setDuration(200).setInterpolator(DecelerateInterpolator())
+            .withEndAction { drawer.visibility = View.INVISIBLE }.start()
+        scrim.animate().alpha(0f).setDuration(200).withEndAction { scrim.visibility = View.GONE }.start()
+    }
+
+    // --- Search ---
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        val search = menu.findItem(R.id.search).actionView as SearchView
+        search.queryHint = "Search notes"
+        search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(q: String) = true
+            override fun onQueryTextChange(q: String): Boolean {
+                query = q
+                refresh()
+                return true
+            }
+        })
+        return true
+    }
+
+    // --- Recycle bin ---
+
+    private fun binDialog(n: Note) {
+        AlertDialog.Builder(this)
+            .setTitle(n.text.trim().lineSequence().first().take(60))
+            .setItems(arrayOf("Restore", "Delete forever")) { _, which ->
+                if (which == 0) db.setDeleted(n.id, false) else db.purge(n.id)
+                refresh()
+            }
+            .show()
+    }
+}
+
+class NoteAdapter(ctx: Context) : ArrayAdapter<Note>(ctx, 0) {
+    private val fmt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+    var textSize = 17
+
+    override fun getView(pos: Int, convertView: View?, parent: ViewGroup): View {
+        val v = convertView ?: LayoutInflater.from(context).inflate(R.layout.item_note, parent, false)
+        val n = getItem(pos)!!
+        val lines = n.text.trim().lines()
+        v.findViewById<TextView>(R.id.title).apply {
+            text = lines.first()
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
+        }
+        val preview = lines.drop(1).firstOrNull { it.isNotBlank() }?.trim()
+        v.findViewById<TextView>(R.id.preview).apply {
+            text = preview
+            visibility = if (preview == null) View.GONE else View.VISIBLE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize - 3f)
+        }
+        v.findViewById<TextView>(R.id.date).text = fmt.format(Date(n.updated))
+        return v
+    }
+}

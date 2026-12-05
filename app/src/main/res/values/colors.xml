@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pure black for OLED, graphite steps for raised surfaces, three text roles. -->
+    <color name="ink">#000000</color>
+    <color name="surface">#0F0F10</color>
+    <color name="surface_high">#1C1C1E</color>
+    <color name="active">#232325</color>
+    <color name="hairline">#14FFFFFF</color>
+    <color name="text_primary">#F2F2F2</color>
+    <color name="text_secondary">#ABABAB</color>
+    <color name="text_muted">#808080</color>
+</resources>

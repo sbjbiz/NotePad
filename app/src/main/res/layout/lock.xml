@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Covers the whole screen while NotePad is locked. Clickable so nothing underneath can be touched. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingBottom="48dp">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_mark" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="NotePad is locked"
+        android:textColor="@color/text_secondary"
+        android:textSize="15sp" />
+
+    <Button
+        android:id="@+id/unlock"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/btn_light"
+        android:fontFamily="sans-serif-medium"
+        android:minWidth="160dp"
+        android:paddingHorizontal="32dp"
+        android:stateListAnimator="@null"
+        android:text="Unlock"
+        android:textAllCaps="false"
+        android:textColor="@color/ink"
+        android:textSize="15sp" />
+</LinearLayout>
