@@ -15,9 +15,11 @@ import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.SearchView
 import android.widget.TextView
+import android.widget.Toast
 import android.widget.Toolbar
 import java.text.DateFormat
 import java.util.Date
+import javax.crypto.AEADBadTagException
 
 class MainActivity : LockedActivity() {
     private lateinit var db: Db
@@ -99,8 +101,12 @@ class MainActivity : LockedActivity() {
     private fun refresh() {
         val notes = try {
             db.notes(bin, query)
+        } catch (e: AEADBadTagException) {
+            return showRecovery() // the note key really is gone or wrong
         } catch (e: Exception) {
-            return showRecovery()
+            // Anything else (e.g. a Keystore hiccup) may pass, so never offer to wipe for it.
+            Toast.makeText(this, "Couldn't open your notes right now. Try again.", Toast.LENGTH_LONG).show()
+            return
         }
         adapter.sizeSp = app.textSize
         adapter.clear()

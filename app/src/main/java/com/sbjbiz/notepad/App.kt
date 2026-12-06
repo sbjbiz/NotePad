@@ -90,7 +90,7 @@ abstract class LockedActivity : Activity() {
         super.onResume()
         // Android 10-12 can't hide only the Recents preview, so block screen capture there while the lock is on.
         if (Build.VERSION.SDK_INT < 33) {
-            if (app.lockEnabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (app.lockEnabled && app.canLock()) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
         renderLock()
