@@ -10,6 +10,7 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.SearchView
@@ -28,6 +29,7 @@ class MainActivity : LockedActivity() {
     private lateinit var scrim: View
     private var bin = false
     private var query = ""
+    private var recovering = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,10 +79,7 @@ class MainActivity : LockedActivity() {
         out.putBoolean("bin", bin)
     }
 
-    override fun onResume() {
-        super.onResume()
-        refresh()
-    }
+    override fun onUnlocked() = refresh()
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
@@ -98,9 +97,14 @@ class MainActivity : LockedActivity() {
     }
 
     private fun refresh() {
+        val notes = try {
+            db.notes(bin, query)
+        } catch (e: Exception) {
+            return showRecovery()
+        }
         adapter.sizeSp = app.textSize
         adapter.clear()
-        adapter.addAll(db.notes(bin, query))
+        adapter.addAll(notes)
         val inBin = db.count(true)
         title = if (bin) "Recycle bin" else "NotePad"
         fab.visibility = if (bin) View.GONE else View.VISIBLE
@@ -144,6 +148,7 @@ class MainActivity : LockedActivity() {
         menuInflater.inflate(R.menu.menu_main, menu)
         val search = menu.findItem(R.id.search).actionView as SearchView
         search.queryHint = "Search notes"
+        search.imeOptions = search.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(q: String) = true
             override fun onQueryTextChange(q: String): Boolean {
@@ -153,6 +158,34 @@ class MainActivity : LockedActivity() {
             }
         })
         return true
+    }
+
+    // --- Recovery ---
+
+    // The key that seals the notes is gone (moved to a new phone, or a broken system update).
+    // Offer a way out instead of crashing on every launch.
+    private fun showRecovery() {
+        if (recovering) return
+        recovering = true
+        AlertDialog.Builder(this)
+            .setTitle("Can't open your notes")
+            .setMessage("The key that unlocks your notes is missing on this phone, so they can't be read. " +
+                    "This can happen after moving to a new phone or after a system problem.\n\n" +
+                    "Restore a backup, or start fresh. Both delete the notes that can't be read.")
+            .setCancelable(false)
+            .setPositiveButton("Restore backup") { _, _ ->
+                startOver()
+                startActivity(Intent(this, SettingsActivity::class.java).putExtra("import", true))
+            }
+            .setNegativeButton("Start fresh") { _, _ -> startOver(); refresh() }
+            .setNeutralButton("Close") { _, _ -> recovering = false; finish() }
+            .show()
+    }
+
+    private fun startOver() {
+        Vault.reset(this)
+        db.wipe()
+        recovering = false
     }
 
     // --- Recycle bin ---

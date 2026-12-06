@@ -69,6 +69,13 @@ object Vault {
 
     fun key(ctx: Context): SecretKey = dataKey ?: synchronized(this) { dataKey ?: load(ctx).also { dataKey = it } }
 
+    /** Forgets both keys. Notes sealed with them become unreadable for good, so callers wipe them too. */
+    fun reset(ctx: Context) = synchronized(this) {
+        dataKey = null
+        runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) }
+        check(ctx.getSharedPreferences("vault", Context.MODE_PRIVATE).edit().clear().commit()) { "Couldn't reset the note key" }
+    }
+
     private fun master(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as SecretKey?)?.let { return it }

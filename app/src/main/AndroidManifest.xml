@@ -4,10 +4,12 @@
     <!-- The only permission NotePad asks for. No INTERNET: it can't send anything anywhere. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
-    <!-- allowBackup off: notes never leave the phone except through your own encrypted export. -->
+    <!-- Notes never leave the phone except through your own encrypted export:
+         allowBackup covers cloud backup, dataExtractionRules covers phone-to-phone transfer. -->
     <application
         android:name=".App"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"

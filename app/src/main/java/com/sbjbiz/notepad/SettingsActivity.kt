@@ -55,9 +55,9 @@ class SettingsActivity : LockedActivity() {
         }
 
         findViewById<View>(R.id.row_export).setOnClickListener { askExportPassword() }
-        findViewById<View>(R.id.row_import).setOnClickListener {
-            pick(REQ_IMPORT, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
-        }
+        findViewById<View>(R.id.row_import).setOnClickListener { startImport() }
+        // Sent here by the recovery screen to restore a backup straight away.
+        if (savedInstanceState == null && intent.getBooleanExtra("import", false)) startImport()
 
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         val label = "Licenses"
@@ -138,6 +138,9 @@ class SettingsActivity : LockedActivity() {
             }
         }
     }
+
+    private fun startImport() =
+        pick(REQ_IMPORT, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
 
     // shortcut: if you leave the app while the file picker is open, it won't re-lock until the picker returns.
     private fun pick(req: Int, intent: Intent) {

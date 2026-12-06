@@ -23,10 +23,12 @@ If Android asks, allow your browser or file manager to install unknown apps. On 
 
 ## Features
 
-- Notes save themselves when you leave the editor.
+- Notes save themselves as you type, a second after you stop.
 - Search finds text in any note.
 - Deleted notes go to a recycle bin, where you can restore them or delete them for good.
-- An optional fingerprint, face or PIN lock (Settings → Fingerprint / face lock). Once on, it asks every time NotePad opens, and the Recents screen shows a blank preview instead of your notes.
+- An optional fingerprint, face or PIN lock (Settings → Fingerprint / face lock). Once on, it asks every time NotePad opens.
+- The Recents screen shows a blank preview instead of your notes. On Android 10 to 12 this works while the lock is on, and it also blocks screenshots there.
+- Your keyboard is asked not to learn words from your notes or searches.
 - Tap a web address or email in a note to open it. You can turn this off.
 - Four text sizes, from Small to Extra large.
 - Export every note to one encrypted backup file and import it on any phone.
@@ -36,7 +38,7 @@ The whole app is about 85 KB. It uses no third-party libraries, so there is very
 
 ## Privacy and security
 
-NotePad has no Internet permission, so Android doesn't let it connect to anything. The only permission it asks for is the fingerprint and face lock (`USE_BIOMETRIC`). There are no ads, no analytics, no crash reporting and no accounts. Android's automatic cloud backup is turned off for the app, so your notes leave the phone only when you export them yourself.
+NotePad has no Internet permission, so Android doesn't let it connect to anything. The only permission it asks for is the fingerprint and face lock (`USE_BIOMETRIC`). There are no ads, no analytics, no crash reporting and no accounts. Cloud backup and phone-to-phone transfer are both turned off for the app, so your notes leave the phone only when you export them yourself.
 
 Every note is encrypted with AES-256-GCM before it is saved. The encryption key is itself locked by a key in the Android Keystore, which lives in your phone's secure hardware and can't be copied off the device. The code is in [`Crypto.kt`](app/src/main/java/com/sbjbiz/notepad/Crypto.kt).
 
@@ -50,6 +52,8 @@ The password is not stored anywhere, and there is no way to reset it. If you for
 
 - Only the note text is encrypted. Each note's date, and whether it's in the recycle bin, are stored as plain values so the list can be sorted.
 - There is no server and no sync. If you uninstall NotePad or lose your phone, your notes are gone unless you exported a backup.
+- Encryption protects notes copied off the phone and backup files. It can't protect them from someone who controls your unlocked phone, so use a screen lock.
+- If NotePad ever can't open your notes (for example after a system problem), it offers to restore a backup or start fresh instead of crashing.
 
 ## Requirements
 

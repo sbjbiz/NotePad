@@ -29,6 +29,10 @@ class EditorActivity : LockedActivity() {
     // Web and email only: phone-number links would turn every number code in a note into a dialer link.
     private val linkify = Runnable { Linkify.addLinks(edit.text, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES) }
 
+    // Save a second after typing stops, so a crash or a dead battery loses at most that second.
+    // Blank text waits for leaving the editor, where an emptied note is removed.
+    private val autosave = Runnable { if (edit.text.isNotBlank()) save() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_editor)
@@ -49,20 +53,24 @@ class EditorActivity : LockedActivity() {
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
             edit.requestFocus()
         }
+        edit.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable) {
+                edit.removeCallbacks(autosave)
+                edit.postDelayed(autosave, 1000)
+                if (app.links) {
+                    edit.removeCallbacks(linkify)
+                    edit.postDelayed(linkify, 300)
+                }
+            }
+        })
         if (app.links) enableLinks()
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun enableLinks() {
         linkify.run()
-        edit.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable) {
-                edit.removeCallbacks(linkify)
-                edit.postDelayed(linkify, 300)
-            }
-        })
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         var downX = 0f
         var downY = 0f

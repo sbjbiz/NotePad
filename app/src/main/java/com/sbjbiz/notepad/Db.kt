@@ -63,6 +63,8 @@ class Db(private val ctx: Context) : SQLiteOpenHelper(ctx, "notes.db", null, 1) 
 
     fun emptyBin() = writableDatabase.delete("notes", "deleted=1", null)
 
+    fun wipe() = writableDatabase.delete("notes", null, null)
+
     /** Plain JSON of every note. Settings encrypts it with the user's password before it touches a file. */
     fun export(): String {
         val notes = JSONArray()

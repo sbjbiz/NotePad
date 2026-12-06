@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 
 /** Fingerprint/face first, phone PIN/pattern as fallback. */
@@ -87,8 +88,16 @@ abstract class LockedActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Android 10-12 can't hide only the Recents preview, so block screen capture there while the lock is on.
+        if (Build.VERSION.SDK_INT < 33) {
+            if (app.lockEnabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         renderLock()
     }
+
+    /** Runs on every resume once the app is unlocked (or has no lock), so notes are only read after unlocking. */
+    protected open fun onUnlocked() {}
 
     override fun onStop() {
         super.onStop()
@@ -118,6 +127,7 @@ abstract class LockedActivity : Activity() {
             currentFocus?.let { getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken, 0) }
         } else {
             actionBar?.show()
+            onUnlocked()
         }
     }
 
